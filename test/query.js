@@ -93,6 +93,68 @@ describe('Query helpers', () => {
     })
   })
 
+  describe('Scroll accessors', () => {
+    let frame, win
+
+    beforeEach(() => {
+      frame = document.createElement('iframe')
+      frame.style.width = '200px'
+      frame.style.height = '200px'
+      document.body.appendChild(frame)
+      win = frame.contentWindow
+      win.document.body.innerHTML = '<div style="width: 1000px; height: 1000px"></div>'
+      win.scrollTo(40, 60)
+    })
+
+    afterEach(() => {
+      document.body.removeChild(frame)
+    })
+
+    it('should set the window scrollTop without changing scrollLeft', () => {
+      query.scrollTop(win, 120)
+
+      expect(query.scrollLeft(win)).to.equal(40)
+      expect(query.scrollTop(win)).to.equal(120)
+    })
+
+    it('should set the window scrollLeft without changing scrollTop', () => {
+      query.scrollLeft(win, 120)
+
+      expect(query.scrollLeft(win)).to.equal(120)
+      expect(query.scrollTop(win)).to.equal(60)
+    })
+
+    it('should support document scrolling to zero on either axis', () => {
+      query.scrollLeft(win.document, 0)
+
+      expect(query.scrollLeft(win.document)).to.equal(0)
+      expect(query.scrollTop(win.document)).to.equal(60)
+
+      query.scrollTop(win.document, 0)
+
+      expect(query.scrollLeft(win.document)).to.equal(0)
+      expect(query.scrollTop(win.document)).to.equal(0)
+    })
+
+    it('should get and set element scroll positions independently', () => {
+      const element = win.document.createElement('div')
+      element.style.cssText = 'width: 100px; height: 100px; overflow: scroll'
+      element.innerHTML = '<div style="width: 1000px; height: 1000px"></div>'
+      win.document.body.appendChild(element)
+
+      query.scrollLeft(element, 40)
+      query.scrollTop(element, 60)
+
+      expect(query.scrollLeft(element)).to.equal(40)
+      expect(query.scrollTop(element)).to.equal(60)
+
+      query.scrollLeft(element, 0)
+
+      expect(query.scrollLeft(element)).to.equal(0)
+      expect(query.scrollTop(element)).to.equal(60)
+    })
+  })
+
   describe('Offset', () => {
     beforeEach(() => {
       document.body.innerHTML = window.__html__['test/fixtures/offset.html']

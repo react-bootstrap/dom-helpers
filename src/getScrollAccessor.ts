@@ -13,7 +13,10 @@ export default function getscrollAccessor(offset: 'pageXOffset' | 'pageYOffset')
     }
 
     if (win) {
-      win.scrollTo(win[offset], val);
+      win.scrollTo(
+        offset === 'pageXOffset' ? val : win.pageXOffset,
+        offset === 'pageYOffset' ? val : win.pageYOffset,
+      );
     } else {
       node[prop] = val;
     }
