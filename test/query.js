@@ -105,6 +105,29 @@ describe('Query helpers', () => {
       expect(offset.left).to.be.equal(0)
     })
 
+    it('should measure an element inside connected shadow roots', () => {
+      const host = document.body.appendChild(document.createElement('div'))
+      const shadowRoot = host.attachShadow({ mode: 'open' })
+      const nestedHost = shadowRoot.appendChild(document.createElement('div'))
+      const nestedRoot = nestedHost.attachShadow({ mode: 'closed' })
+      const item = nestedRoot.appendChild(document.createElement('div'))
+      item.style.cssText = 'position: absolute; top: 140px; left: 120px; height: 30px; width: 45px;'
+
+      expect(query.offset(item)).to.eql({ top: 140, left: 120, height: 30, width: 45 })
+
+      host.remove()
+
+      expect(query.offset(item)).to.eql({ top: 0, left: 0, height: 0, width: 0 })
+    })
+
+    it('should use containment if isConnected is unavailable', () => {
+      const item = document.getElementById('item-abs')
+      Object.defineProperty(item, 'isConnected', { value: undefined })
+
+      expect(query.offset(item).top).to.be.equal(400)
+      expect(query.offset(item).left).to.be.equal(350)
+    })
+
     it('should handle absolute position', () => {
       const item = document.getElementById('item-abs')
 

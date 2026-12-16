@@ -15,7 +15,7 @@ export default function offset(node: HTMLElement) {
   const docElem = doc && doc.documentElement;
 
   // Make sure it's not a disconnected DOM node
-  if (!docElem || !contains(docElem, node)) return box;
+  if (!docElem || !(node.isConnected ?? contains(docElem, node))) return box;
 
   if (node.getBoundingClientRect !== undefined) box = node.getBoundingClientRect();
 
